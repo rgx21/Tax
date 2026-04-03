@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Income Tax Calculator FY 2025-26</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', 'Segoe UI', sans-serif;
+      background: #FFFFFF;
+      color: #111111;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 48px 24px 80px;
+    }
+
+    /* ── Header ── */
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #991B1B;
+      background: #FEF2F2;
+      border: 1px solid #FECACA;
+      padding: 3px 10px;
+      border-radius: 4px;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-size: 34px;
+      font-weight: 800;
+      color: #0F0F0F;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin-bottom: 8px;
+    }
+
+    h1 span { color: #DC2626; }
+
+    .subtitle {
+      font-size: 14px;
+      color: #6B7280;
+      font-weight: 500;
+      margin-bottom: 36px;
+    }
+
+    /* ── Input card ── */
+    .input-card {
+      border: 1.5px solid #E5E7EB;
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 28px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+    }
+
+    .field { display: flex; flex-direction: column; gap: 8px; }
+
+    .field-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #9CA3AF;
+    }
+
+    .field-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .field-input-wrap {
+      display: flex;
+      align-items: center;
+      background: #F9FAFB;
+      border: 1.5px solid #E5E7EB;
+      border-radius: 8px;
+      overflow: hidden;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .field-input-wrap:focus-within {
+      border-color: #DC2626;
+      box-shadow: 0 0 0 3px rgba(220,38,38,0.1);
+    }
+
+    .field-prefix {
+      font-size: 14px;
+      font-weight: 700;
+      color: #9CA3AF;
+      padding: 0 10px;
+      user-select: none;
+    }
+
+    .field-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      font-family: 'Inter', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      color: #111111;
+      padding: 11px 12px 11px 0;
+      min-width: 0;
+    }
+
+    .field-input::placeholder { color: #C4C9D4; font-weight: 500; }
+
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type=number] { -moz-appearance: textfield; }
+
+    .hint {
+      font-size: 12px;
+      color: #9CA3AF;
+      font-weight: 500;
+    }
+
+    /* ── Summary cards ── */
+    .summary-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 32px;
+    }
+
+    .summary-card {
+      border: 1.5px solid #E5E7EB;
+      border-radius: 12px;
+      padding: 20px 20px 16px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+    }
+
+    .summary-card.highlight {
+      border-color: #DC2626;
+      background: #FEF2F2;
+    }
+
+    .summary-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #9CA3AF;
+      margin-bottom: 8px;
+    }
+
+    .summary-card.highlight .summary-label { color: #991B1B; }
+
+    .summary-value {
+      font-size: 20px;
+      font-weight: 800;
+      color: #0F0F0F;
+      letter-spacing: -0.02em;
+      line-height: 1;
+    }
+
+    .summary-card.highlight .summary-value { color: #DC2626; }
+
+    .summary-sub {
+      margin-top: 6px;
+      font-size: 11px;
+      font-weight: 500;
+      color: #9CA3AF;
+    }
+
+    /* ── Slab breakdown ── */
+    .slab-card {
+      border: 1.5px solid #E5E7EB;
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 28px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+    }
+
+    .slab-header {
+      background: #F9FAFB;
+      padding: 12px 20px;
+      border-bottom: 1.5px solid #E5E7EB;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #9CA3AF;
+    }
+
+    .slab-row {
+      display: grid;
+      grid-template-columns: 1fr 80px 80px 100px;
+      gap: 8px;
+      padding: 10px 20px;
+      border-bottom: 1px solid #F9FAFB;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .slab-row:last-child { border-bottom: none; }
+    .slab-row.active { background: #FEF2F2; }
+    .slab-row.inactive { opacity: 0.35; }
+
+    .slab-range { color: #374151; }
+    .slab-rate  { color: #6B7280; text-align: right; }
+    .slab-taxable { color: #374151; text-align: right; }
+    .slab-tax   { color: #DC2626; font-weight: 700; text-align: right; }
+
+    .slab-head-row {
+      display: grid;
+      grid-template-columns: 1fr 80px 80px 100px;
+      gap: 8px;
+      padding: 8px 20px;
+      border-bottom: 1.5px solid #FEE2E2;
+      background: #FEF2F2;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #991B1B;
+    }
+
+    .slab-head-row span:not(:first-child) { text-align: right; }
+
+    /* ── Main table ── */
+    .table-card {
+      border: 1.5px solid #E5E7EB;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+      margin-bottom: 12px;
+    }
+
+    .table-header-bar {
+      background: #DC2626;
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .table-header-bar span {
+      font-size: 13px;
+      font-weight: 700;
+      color: #FFFFFF;
+      letter-spacing: 0.04em;
+    }
+
+    .table-header-bar .fy-tag {
+      font-size: 11px;
+      font-weight: 600;
+      color: rgba(255,255,255,0.7);
+      letter-spacing: 0.08em;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead th {
+      background: #FEF2F2;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #991B1B;
+      padding: 10px 20px;
+      text-align: left;
+      border-bottom: 1.5px solid #FECACA;
+    }
+
+    thead th:not(:first-child) { text-align: right; }
+
+    tbody tr {
+      border-bottom: 1px solid #FFF5F5;
+      transition: background 0.1s;
+    }
+
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: #FFF5F5; }
+    tbody tr.zero-row { background: #F0FDF4; }
+    tbody tr.zero-row:hover { background: #DCFCE7; }
+    tbody tr.current-row { background: #FEE2E2; font-weight: 700; }
+    tbody tr.current-row:hover { background: #FECACA; }
+
+    td {
+      padding: 10px 20px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #374151;
+    }
+
+    td:not(:first-child) { text-align: right; }
+
+    td.income-col { font-weight: 700; color: #111111; }
+    td.tax-col    { font-weight: 700; color: #374151; }
+    td.rate-col   { font-weight: 800; color: #DC2626; }
+
+    tbody tr.zero-row td.rate-col  { color: #16A34A; }
+    tbody tr.current-row td        { color: #991B1B; }
+
+    .current-marker {
+      display: inline-block;
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: #DC2626;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+
+    .table-note {
+      font-size: 11px;
+      color: #9CA3AF;
+      font-weight: 500;
+      text-align: center;
+      padding: 10px;
+    }
+
+    /* ── Empty state ── */
+    .empty-state {
+      text-align: center;
+      padding: 48px 24px;
+      color: #D1D5DB;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 540px) {
+      h1 { font-size: 26px; }
+      .summary-row { grid-template-columns: 1fr 1fr; }
+      .summary-row .summary-card:last-child { grid-column: 1 / -1; }
+      td, thead th { padding: 9px 12px; font-size: 12px; }
+      .slab-row { font-size: 11px; padding: 9px 12px; }
+      .slab-head-row { padding: 8px 12px; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Header -->
+  <div class="badge">FY 2025–26 · New Tax Regime</div>
+  <h1>Income <span>Tax</span> Calculator</h1>
+  <p class="subtitle">Based on the new tax slabs effective from Budget 2025. Zero tax up to ₹12 Lakh.</p>
+
+  <!-- Input -->
+  <div class="input-card">
+    <div class="field">
+      <div class="field-label">Annual Income</div>
+      <div class="field-row">
+        <div class="field-input-wrap">
+          <span class="field-prefix">₹</span>
+          <input class="field-input" id="incomeInput" type="number" placeholder="e.g. 2500000" min="0" step="10000" />
+        </div>
+        <span class="hint" id="incomeHint"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Summary -->
+  <div class="summary-row" id="summaryRow" style="display:none">
+    <div class="summary-card">
+      <div class="summary-label">Gross Income</div>
+      <div class="summary-value" id="sumIncome">—</div>
+      <div class="summary-sub" id="sumIncomeSub"></div>
+    </div>
+    <div class="summary-card highlight">
+      <div class="summary-label">Total Tax</div>
+      <div class="summary-value" id="sumTax">—</div>
+      <div class="summary-sub" id="sumTaxSub">payable</div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-label">Effective Rate</div>
+      <div class="summary-value" id="sumRate">—</div>
+      <div class="summary-sub">of gross income</div>
+    </div>
+  </div>
+
+  <!-- Slab breakdown -->
+  <div class="slab-card" id="slabCard" style="display:none">
+    <div class="slab-header">How your tax is calculated — Slab Breakdown</div>
+    <div class="slab-head-row">
+      <span>Slab</span>
+      <span>Rate</span>
+      <span>Taxable</span>
+      <span>Tax</span>
+    </div>
+    <div id="slabRows"></div>
+  </div>
+
+  <!-- Table -->
+  <div class="table-card" id="tableCard" style="display:none">
+    <div class="table-header-bar">
+      <span>Income Tax Table</span>
+      <span class="fy-tag">FY 2025–26</span>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Income (₹)</th>
+          <th>Total Tax (₹)</th>
+          <th>Effective Rate</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+  <div class="table-note" id="tableNote" style="display:none">
+    ● Highlighted row = your income &nbsp;|&nbsp; Green row = zero tax zone
+  </div>
+
+  <!-- Empty state -->
+  <div class="empty-state" id="emptyState">
+    Enter your annual income above to see your tax breakdown
+  </div>
+
+</div>
+
+<script>
+  // ── Tax slabs FY 2025-26 (New Regime) ──────────────────
+  // 0–4L: 0%, 4–8L: 5%, 8–12L: 10%, 12–16L: 15%, 16–20L: 20%, 20–24L: 25%, 24L+: 30%
+  // Rebate u/s 87A: zero tax if income ≤ 12L
+  const SLABS = [
+    { from: 0,        to: 400000,  rate: 0.00, label: "₹0 – ₹4L" },
+    { from: 400000,   to: 800000,  rate: 0.05, label: "₹4L – ₹8L" },
+    { from: 800000,   to: 1200000, rate: 0.10, label: "₹8L – ₹12L" },
+    { from: 1200000,  to: 1600000, rate: 0.15, label: "₹12L – ₹16L" },
+    { from: 1600000,  to: 2000000, rate: 0.20, label: "₹16L – ₹20L" },
+    { from: 2000000,  to: 2400000, rate: 0.25, label: "₹20L – ₹24L" },
+    { from: 2400000,  to: Infinity, rate: 0.30, label: "Above ₹24L" },
+  ];
+
+  function calcTax(income) {
+    if (income <= 1200000) return 0; // 87A rebate — zero tax up to 12L
+    let tax = 0;
+    for (const slab of SLABS) {
+      if (income <= slab.from) break;
+      const taxable = Math.min(income, slab.to === Infinity ? income : slab.to) - slab.from;
+      tax += taxable * slab.rate;
+    }
+    return Math.round(tax);
+  }
+
+  function getSlabBreakdown(income) {
+    const rows = [];
+    for (const slab of SLABS) {
+      if (income <= slab.from) {
+        rows.push({ ...slab, taxableAmt: 0, taxAmt: 0, active: false });
+        continue;
+      }
+      const upper    = slab.to === Infinity ? income : slab.to;
+      const taxable  = Math.min(income, upper) - slab.from;
+      const taxAmt   = Math.round(taxable * slab.rate);
+      rows.push({ ...slab, taxableAmt: taxable, taxAmt, active: taxable > 0 });
+    }
+    return rows;
+  }
+
+  const fmtINR = (n) => "₹" + Math.round(n).toLocaleString("en-IN");
+  const fmtL   = (n) => {
+    if (n >= 1e7)  return "₹" + (n / 1e7).toFixed(2) + " Cr";
+    if (n >= 1e5)  return "₹" + (n / 1e5).toFixed(2) + " L";
+    return "₹" + n.toLocaleString("en-IN");
+  };
+
+  // Table rows: every 1L up to 12L, then every 1L up to income (max shown = income)
+  function buildTableRows(income) {
+    const rows = [];
+    const step = 100000; // 1L steps
+
+    // Fixed rows up to 12L
+    const fixedIncrements = [
+      1200000, 1300000, 1400000, 1500000, 1600000, 1700000,
+      1800000, 1900000, 2000000, 2100000, 2200000, 2300000,
+      2400000, 2500000, 3000000, 3500000, 4000000, 4500000,
+      5000000, 5500000, 6000000, 6500000, 7000000, 7500000,
+      8000000, 8500000, 9000000, 9500000, 10000000
+    ];
+
+    // Build set of amounts to show: always include the user's income
+    const amounts = new Set();
+
+    // Show rows from 12L up to income (or up to 10Cr cap)
+    for (const inc of fixedIncrements) {
+      if (inc <= income) amounts.add(inc);
+      else break;
+    }
+
+    // If user's income not in fixed list, add it
+    if (income > 1200000) amounts.add(income);
+
+    // If income > 10Cr, show 10Cr and income
+    if (income > 10000000) amounts.add(income);
+
+    // Always show the zero band
+    amounts.add(1200000);
+
+    // Sort
+    const sorted = Array.from(amounts).sort((a, b) => a - b);
+
+    // Prepend zero row
+    rows.push({ income: 1200000, tax: 0, rate: 0, isZero: true });
+
+    for (const amt of sorted) {
+      if (amt <= 1200000) continue; // already handled
+      const tax  = calcTax(amt);
+      const rate = amt > 0 ? (tax / amt) * 100 : 0;
+      rows.push({ income: amt, tax, rate, isZero: false, isCurrent: amt === income });
+    }
+
+    return rows;
+  }
+
+  function render() {
+    const raw    = parseFloat(document.getElementById("incomeInput").value);
+    const income = isNaN(raw) || raw < 0 ? 0 : raw;
+
+    const hintEl   = document.getElementById("incomeHint");
+    const emptyEl  = document.getElementById("emptyState");
+    const summaryEl = document.getElementById("summaryRow");
+    const slabEl   = document.getElementById("slabCard");
+    const tableEl  = document.getElementById("tableCard");
+    const noteEl   = document.getElementById("tableNote");
+
+    // Hint
+    hintEl.textContent = income > 0 ? fmtL(income) : "";
+
+    if (!income || income <= 0) {
+      emptyEl.style.display  = "block";
+      summaryEl.style.display = "none";
+      slabEl.style.display   = "none";
+      tableEl.style.display  = "none";
+      noteEl.style.display   = "none";
+      return;
+    }
+
+    emptyEl.style.display   = "none";
+    summaryEl.style.display = "grid";
+    slabEl.style.display    = "block";
+    tableEl.style.display   = "block";
+    noteEl.style.display    = "block";
+
+    const tax  = calcTax(income);
+    const rate = income > 0 ? (tax / income) * 100 : 0;
+
+    // Summary
+    document.getElementById("sumIncome").textContent  = fmtL(income);
+    document.getElementById("sumIncomeSub").textContent = income <= 1200000 ? "zero tax zone 🎉" : "gross annual";
+    document.getElementById("sumTax").textContent     = fmtL(tax);
+    document.getElementById("sumTaxSub").textContent  = income <= 1200000 ? "87A rebate applied" : "payable";
+    document.getElementById("sumRate").textContent    = rate.toFixed(2) + "%";
+
+    // Slab breakdown
+    const slabData = getSlabBreakdown(income);
+    const slabContainer = document.getElementById("slabRows");
+    slabContainer.innerHTML = "";
+
+    const applyRebate = income <= 1200000;
+
+    slabData.forEach((s) => {
+      const div = document.createElement("div");
+      div.className = `slab-row ${s.active ? "active" : "inactive"}`;
+      div.innerHTML = `
+        <span class="slab-range">${s.label}</span>
+        <span class="slab-rate">${(s.rate * 100).toFixed(0)}%</span>
+        <span class="slab-taxable">${s.active ? fmtINR(s.taxableAmt) : "—"}</span>
+        <span class="slab-tax">${s.active ? (applyRebate ? "₹0 (rebate)" : fmtINR(s.taxAmt)) : "—"}</span>
+      `;
+      slabContainer.appendChild(div);
+    });
+
+    // Table
+    const rows      = buildTableRows(income);
+    const tableBody = document.getElementById("tableBody");
+    tableBody.innerHTML = "";
+
+    rows.forEach((r) => {
+      const tr = document.createElement("tr");
+      if (r.isZero) tr.className = "zero-row";
+      if (r.isCurrent) tr.className = "current-row";
+
+      tr.innerHTML = `
+        <td class="income-col">${r.isCurrent ? '<span class="current-marker"></span>' : ""}${fmtINR(r.income)}</td>
+        <td class="tax-col">${fmtINR(r.tax)}</td>
+        <td class="rate-col">${r.rate.toFixed(2)}%</td>
+      `;
+      tableBody.appendChild(tr);
+    });
+  }
+
+  document.getElementById("incomeInput").addEventListener("input", render);
+</script>
+</body>
+</html>
